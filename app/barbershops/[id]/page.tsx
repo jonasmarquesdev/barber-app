@@ -2,26 +2,27 @@ import { db } from "@/app/_lib/prisma";
 import BarbershopInfo from "./_components/barbershop-info";
 import ServiceItem from "./_components/service-item";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authOptions } from "@/app/_lib/auth";
 
 interface BarbershopDetailsPageProps {
-  params: {
+  params: Promise<{
     id?: string;
-  };
+  }>;
 }
 
 const BarbershopDetailsPage = async ({
   params,
 }: BarbershopDetailsPageProps) => {
+  const { id } = await params;
   const session = await getServerSession(authOptions);
 
-  if (!params.id) {
+  if (!id) {
     return null;
   }
 
   const barbershop = await db.barbershop.findUnique({
     where: {
-      id: params.id,
+      id,
     },
     include: {
       services: true,
